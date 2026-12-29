@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Atemzug">
+<meta name="theme-color" content="#0b1d2a">
+<title>Atemzug – Atemtraining</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<style>
+:root{color-scheme:dark;--bg:#0b1d2a;--bg2:#12293a;--card:#173447;--ink:#eef6f8;--mute:#9db5c1;--acc:#ff8a6b;--sea:#4fd1c5;--line:#24475d}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif;overflow-x:clip;padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+h1,h2,h3{font-weight:700;line-height:1.08;margin:0}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,input:focus-visible{outline:3px solid var(--sea);outline-offset:2px}
+.btn{min-height:48px;padding:12px 22px;border-radius:999px;background:var(--acc);color:#2a0f06;font-weight:700}
+.ghost{background:var(--card);color:var(--ink)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+main{max-width:640px;margin:0 auto;padding:18px 18px calc(100px + env(safe-area-inset-bottom))}
+.view{display:none}.view.on{display:block}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.logo{font-weight:700;font-size:20px;display:flex;gap:8px;align-items:center}
+.logo i{width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 35%,var(--sea),#1b6f7a);display:block}
+.streak{background:var(--card);border-radius:999px;padding:6px 14px;font-size:14px;color:var(--mute)}
+.streak b{color:var(--acc)}
+.hero{position:relative;border-radius:28px;overflow:hidden;background:radial-gradient(120% 90% at 50% 100%,#1f5d6e 0%,#12293a 55%,var(--bg) 100%);padding:28px 22px 24px;min-height:330px;display:flex;flex-direction:column;justify-content:flex-end}
+.hero svg{position:absolute;inset:0;width:100%;height:100%}
+.hero h1{font-size:clamp(32px,8vw,46px);font-weight:500;position:relative}
+.hero p{color:var(--mute);margin:8px 0 18px;position:relative;max-width:30ch}
+.hero .btn{position:relative;align-self:flex-start}
+.sec{margin-top:28px}
+.sec h2{font-size:22px;margin-bottom:12px}
+.scores{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.sc{background:var(--bg2);border-radius:18px;padding:14px}
+.sc span{color:var(--mute);font-size:13px}
+.sc b{display:block;font-size:30px;font-weight:500}
+.sc em{font-style:normal;font-size:13px;color:var(--sea)}
+.note{font-size:13px;color:var(--mute);margin-top:8px}
+</style>
+<main>
+<section class="view on" id="v-heute">
+  <div class="top"><div class="logo"><i></i>Atemzug</div><div class="streak" id="streak">Serie <b>0</b> Tage</div></div>
+  <div class="hero">
+    <svg viewBox="0 0 400 330" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <g fill="none" stroke="#4fd1c5">
+        <circle cx="200" cy="120" r="40" opacity=".5"><animate attributeName="r" values="36;70;36" dur="11s" repeatCount="indefinite"/></circle>
+        <circle cx="200" cy="120" r="70" opacity=".25"><animate attributeName="r" values="60;110;60" dur="11s" repeatCount="indefinite"/></circle>
+        <circle cx="200" cy="120" r="110" opacity=".12"><animate attributeName="r" values="90;150;90" dur="11s" repeatCount="indefinite"/></circle>
+      </g>
+      <circle cx="200" cy="120" r="26" fill="#ff8a6b" opacity=".9"><animate attributeName="r" values="22;34;22" dur="11s" repeatCount="indefinite"/></circle>
+    </svg>
+    <h1 id="greet">Guten Abend</h1>
+    <p id="rec">Empfohlen: Resonanzatmung · 5,5 Atemzüge pro Minute</p>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;position:relative"><button class="btn" id="recBtn">Session starten</button><button class="infoBtn" id="recInfo">Wofür ist das gut?</button></div>
+  </div>
+  <div class="sec">
+    <h2>Deine Werte</h2>
+    <div class="scores" id="scores"></div>
+    <p class="note">Durchschnitt deiner Selbsteinschätzung nach den letzten 7 Sessions (1–10).</p>
+  </div>
+  <div class="sec">
+    <h2>Dein Ziel</h2>
+    <div class="goals" id="goals"></div>
+  </div>
+</section>
+
+<style>
+.goals{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:10px 16px;border-radius:999px;background:var(--bg2);border:1px solid var(--line);font-size:15px}
+.chip.on{background:var(--sea);color:#06222a;border-color:var(--sea);font-weight:700}
+.list{display:grid;gap:12px}
+.ses{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:14px;align-items:center;background:var(--bg2);border-radius:20px;padding:14px;text-align:left;width:100%}
+.ses .ic{width:64px;height:64px;border-radius:16px;display:grid;place-items:center}
+.ses h3{font-size:17px}
+.ses p{margin:2px 0 0;color:var(--mute);font-size:14px}
+.ses .pt{font-size:13px;color:var(--sea);font-variant-numeric:tabular-nums}
+.ses .go{width:40px;height:40px;border-radius:50%;background:var(--card);display:grid;place-items:center;color:var(--acc)}
+.filter{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:14px}
+.filter .chip{flex:none}
+</style>
+<section class="view" id="v-sessions">
+  <div class="top"><h1 style="font-size:32px">Sessions</h1></div>
+  <div class="filter" id="filter"></div>
+  <div class="list" id="list"></div>
+</section>
+
+<style>
+.test{background:var(--bg2);border-radius:28px;padding:24px;text-align:center}
+.clock{font-size:clamp(64px,22vw,110px);font-weight:300;font-variant-numeric:tabular-nums;line-height:1;margin:14px 0}
+.steps{text-align:left;color:var(--mute);padding-left:20px;margin:0 0 18px}
+.steps li{margin:6px 0}
+.res{margin-top:18px;padding:16px;border-radius:18px;background:var(--card);text-align:left;display:none}
+.res b{color:var(--acc);font-size:22px}
+.warn{font-size:13px;color:var(--mute);margin-top:14px}
+</style>
+<section class="view" id="v-test">
+  <div class="top"><h1 style="font-size:32px">CO₂-Test</h1></div>
+  <div class="test">
+    <ol class="steps">
+      <li>Sitz ruhig und atme 1 Minute normal durch die Nase.</li>
+      <li>Nach einer <b>normalen</b> Ausatmung Nase zuhalten und auf Start tippen.</li>
+      <li>Beim <b>ersten</b> deutlichen Atemdrang auf Stopp tippen – nicht durchbeißen.</li>
+    </ol>
+    <div class="clock" id="clock">0,0</div>
+    <button class="btn" id="testBtn">Start</button>
+    <div class="res" id="res"></div>
+    <p class="warn">Nie im Wasser, beim Autofahren oder im Stehen mit Schwindel durchführen.</p>
+  </div>
+  <div class="sec"><h2>Deine Messungen</h2><div id="boltHist"></div></div>
+</section>
+
+<style>
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:8px}
+.k{background:var(--bg2);border-radius:18px;padding:14px}
+.k b{display:block;font-size:30px;font-weight:500}
+.k span{color:var(--mute);font-size:13px}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;align-items:end;height:150px;background:var(--bg2);border-radius:20px;padding:16px 14px 10px}
+.week div{display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end;font-size:12px;color:var(--mute)}
+.week i{display:block;width:100%;max-width:28px;border-radius:8px;background:var(--sea);min-height:4px}
+.week .today i{background:var(--acc)}
+.bars{display:grid;gap:8px}
+.bar{display:grid;grid-template-columns:5.5em minmax(0,1fr) 3em;gap:10px;align-items:center;font-size:14px}
+.bar span{color:var(--mute)}
+.bar div{height:12px;border-radius:6px;background:var(--card);overflow:hidden}
+.bar div i{display:block;height:100%;background:var(--acc);border-radius:6px}
+.log{display:grid;gap:8px}
+.log div{display:flex;justify-content:space-between;gap:10px;background:var(--bg2);border-radius:14px;padding:12px 14px;font-size:15px}
+.log span{color:var(--mute);font-size:13px}
+.empty{color:var(--mute);background:var(--bg2);border-radius:14px;padding:14px;font-size:15px}
+.reset{margin-top:24px;color:var(--mute);font-size:14px;min-height:44px;text-decoration:underline}
+</style>
+<section class="view" id="v-verlauf">
+  <div class="top"><h1 style="font-size:32px">Verlauf</h1></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="sec"><h2>Minuten diese Woche</h2><div class="week" id="week"></div></div>
+  <div class="sec"><h2>Letzte Sessions</h2><div class="log" id="log"></div></div>
+  <button class="reset" id="resetBtn">Alle Daten löschen</button>
+</section>
+</main>
+
+<style>
+nav{position:fixed;left:0;right:0;bottom:0;background:rgba(11,29,42,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:5}
+nav button{min-height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;color:var(--mute);border-radius:14px}
+nav button.on{color:var(--ink)}
+nav button.on svg{stroke:var(--acc)}
+nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+</style>
+<nav id="nav">
+  <button data-v="heute" class="on"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="9"/></svg>Heute</button>
+  <button data-v="sessions"><svg viewBox="0 0 24 24"><path d="M3 12c3-6 6-6 9 0s6 6 9 0"/></svg>Sessions</button>
+  <button data-v="test"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M10 2h4"/></svg>Test</button>
+  <button data-v="verlauf"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Verlauf</button>
+</nav>
+
+<style>
+.player{position:fixed;inset:0;z-index:10;background:radial-gradient(100% 70% at 50% 45%,#16485a,var(--bg) 70%);display:none;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(18px + env(safe-area-inset-top)) 20px calc(26px + env(safe-area-inset-bottom))}
+.player.on{display:flex}
+.pTop{width:100%;max-width:560px;display:flex;justify-content:space-between;align-items:center}
+.pTop h2{font-size:18px;font-weight:500}
+.x{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.08);font-size:22px}
+.orb{position:relative;width:min(78vw,340px);aspect-ratio:1;display:grid;place-items:center}
+.orb .ring{position:absolute;inset:0;border-radius:50%;border:2px solid rgba(79,209,197,.35)}
+.orb .ball{position:absolute;width:42%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 38% 35%,#ffc2ae,var(--acc) 55%,#c4502f);box-shadow:0 0 80px rgba(255,138,107,.45);transform:scale(1);transition-property:transform;transition-timing-function:ease-in-out}
+.orb .lbl{position:relative;text-align:center}
+.orb .lbl b{display:block;font-size:30px;font-weight:500;text-shadow:0 2px 12px rgba(0,0,0,.35)}
+.orb .lbl span{font-size:44px;font-weight:300;font-variant-numeric:tabular-nums}
+.pBot{width:100%;max-width:560px;display:grid;gap:14px}
+.prog{height:6px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--sea)}
+.pRow{display:flex;justify-content:space-between;align-items:center;gap:10px;color:var(--mute);font-variant-numeric:tabular-nums}
+.ctrl{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.dur{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.toggle{font-size:14px;color:var(--mute);min-height:44px;padding:0 12px}
+.toggle.on{color:var(--sea)}
+</style>
+<div class="player" id="player" role="dialog" aria-modal="true" aria-label="Atem-Session">
+  <div class="pTop"><button class="x" id="pClose" aria-label="Beenden">×</button><h2 id="pName">Session</h2><button class="toggle on" id="snd">Ton an</button></div>
+  <div class="orb"><div class="ring"></div><div class="ball" id="ball"></div><div class="lbl"><b id="phase">Bereit?</b><span id="cnt"></span></div></div>
+  <div class="pBot">
+    <div class="dur" id="dur"></div>
+    <div class="prog"><i id="prog"></i></div>
+    <div class="pRow"><span id="el">0:00</span><span id="pat"></span><span id="rem">5:00</span></div>
+    <div class="ctrl"><button class="btn ghost" id="pInfo">Anleitung</button><button class="btn" id="pPlay">Start</button></div>
+    <div class="vrow"><button class="toggle" id="amb">Klang: Meer</button><input type="range" id="vol" min="0.05" max="1" step="0.05" value="0.7" aria-label="Lautstärke Klang" style="width:min(40vw,180px)"></div>
+    <div class="vrow"><button class="toggle" id="vib">Vibration: Wechsel</button><span class="leg">Ein · 1× &nbsp; Aus · 2× &nbsp; Halten · 3× kurz</span></div>
+  </div>
+</div>
+
+<style>
+.vrow{display:flex;justify-content:center;align-items:center;gap:6px 12px;flex-wrap:wrap}
+.leg{font-size:13px;color:var(--mute)}
+.info>div{max-height:88vh;overflow-y:auto}
+.info .pt{color:var(--sea);font-size:14px;margin:4px 0 12px;font-variant-numeric:tabular-nums}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.tags span{font-size:13px;padding:4px 10px;border-radius:999px;background:var(--card);color:var(--mute)}
+.info h3{font-size:15px;color:var(--acc);margin:16px 0 6px;font-weight:700}
+.info ul{margin:0;padding-left:20px}.info li{margin:4px 0}
+.info p.t{color:var(--ink);margin:0}
+.info .hint{margin-top:14px;padding:12px 14px;border-radius:14px;background:rgba(255,138,107,.12);color:#ffc2ae;font-size:14px}
+.info .ctrl{margin-top:20px}
+.infoBtn{color:var(--mute);font-size:15px;min-height:48px;padding:0 14px;text-decoration:underline;position:relative}
+</style>
+<div class="sheet info" id="info" role="dialog" aria-modal="true" aria-labelledby="iName"><div>
+  <h2 id="iName">Übung</h2>
+  <div class="pt" id="iPat"></div>
+  <div class="tags" id="iTags"></div>
+  <h3>Wofür es gut ist</h3><ul id="iW"></ul>
+  <h3>So geht's</h3><p class="t" id="iH"></p>
+  <h3>Wann</h3><p class="t" id="iWann"></p>
+  <div class="hint" id="iHint"></div>
+  <div class="ctrl"><button class="btn ghost" id="iClose">Schließen</button><button class="btn" id="iStart">Session starten</button></div>
+</div></div>
+
+<style>
+.sheet{position:fixed;inset:0;z-index:20;background:rgba(3,10,16,.7);display:none;align-items:flex-end;justify-content:center}
+.sheet.on{display:flex}
+.sheet>div{background:var(--bg2);width:100%;max-width:560px;border-radius:28px 28px 0 0;padding:24px 22px calc(24px + env(safe-area-inset-bottom))}
+.sheet h2{font-size:26px;margin-bottom:4px}
+.sheet p{color:var(--mute);margin:0 0 18px}
+.rate{margin-bottom:18px}
+.rate label{display:flex;justify-content:space-between;font-size:15px;margin-bottom:6px}
+.rate label b{color:var(--acc)}
+input[type=range]{width:100%;accent-color:var(--acc);height:32px}
+.sheet .ctrl{justify-content:stretch}.sheet .ctrl .btn{flex:1}
+</style>
+<div class="sheet" id="sheet"><div>
+  <h2 id="shT">Stark gemacht!</h2>
+  <p id="shP">Wie fühlst du dich jetzt?</p>
+  <div id="rates"></div>
+  <div class="ctrl"><button class="btn ghost" id="shSkip">Überspringen</button><button class="btn" id="shSave">Speichern</button></div>
+</div></div>
+<div class="sheet" id="confirm"><div>
+  <h2>Alles löschen?</h2><p>Sessions, Werte und Testergebnisse auf diesem Gerät werden entfernt.</p>
+  <div class="ctrl"><button class="btn ghost" id="cNo">Abbrechen</button><button class="btn" id="cYes">Löschen</button></div>
+</div></div>
+
+<script>
+{
+const S=[
+ {id:'res',n:'Resonanzatmung',d:'Herzfrequenzvariabilität & Ruhe',tag:['Erholung','Stress','Ausdauer'],p:[['Ein',5.5],['Aus',5.5]],c:'#4fd1c5',min:5},
+ {id:'box',n:'Box-Atmung',d:'Klarer Kopf vor dem Wettkampf',tag:['Fokus','Stress'],p:[['Ein',4],['Halten',4],['Aus',4],['Halten',4]],c:'#7aa7ff',min:5},
+ {id:'478',n:'4-7-8 Einschlafen',d:'Herunterfahren für die Nacht',tag:['Schlaf'],p:[['Ein',4],['Halten',7],['Aus',8]],c:'#a78bfa',min:5},
+ {id:'sigh',n:'Doppelter Seufzer',d:'Akuter Stress-Reset in 90 Sekunden',tag:['Stress'],p:[['Ein',2],['Nachatmen',1],['Aus',6]],c:'#ff8a6b',min:2},
+ {id:'long',n:'Lange Ausatmung',d:'Puls nach dem Training senken',tag:['Erholung','Schlaf'],p:[['Ein',4],['Aus',8]],c:'#5eead4',min:5},
+ {id:'co2',n:'CO₂-Toleranz',d:'Basis für mehr Ausdauer',tag:['Ausdauer'],p:[['Ein',4],['Aus',6],['Halten',6]],c:'#fbbf24',min:5},
+ {id:'focus',n:'Pre-Race Fokus',d:'Wach, aber kontrolliert',tag:['Fokus','Ausdauer'],p:[['Ein',4],['Halten',2],['Aus',6]],c:'#f472b6',min:3},
+ {id:'act',n:'Aktivierung',d:'Sanft hochfahren am Morgen',tag:['Fokus'],p:[['Ein',3],['Aus',3]],c:'#fb923c',min:2}
+];
+const INFO={
+ res:{w:['Beruhigt das Nervensystem und erhöht die Herzfrequenzvariabilität (HRV)','Schnellere Erholung nach harten Einheiten','Senkt Stress und Anspannung im Alltag'],h:'Weich und gleichmäßig durch die Nase in den Bauch einatmen, genauso lang durch die Nase ausatmen. Kein Halten, keine Kraft – der Atem fließt wie eine Welle.',wann:'Täglich 5–10 Minuten, ideal nach dem Training oder am Abend.'},
+ box:{w:['Fokus und Kontrolle unter Druck','Nimmt Nervosität vor Wettkampf, Prüfung oder Präsentation','Bringt einen unruhigen Kopf in einen klaren Takt'],h:'Durch die Nase 4 Sekunden ein, 4 halten, 4 aus, 4 halten. Beim Halten locker bleiben, Schultern unten.',wann:'Vor dem Wettkampf oder wann immer du ruhig und wach zugleich sein willst.'},
+ '478':{w:['Hilft beim Einschlafen','Stoppt das Gedankenkarussell','Die sehr lange Ausatmung bremst den Puls deutlich'],h:'4 Sekunden durch die Nase ein, 7 Sekunden halten, 8 Sekunden hörbar durch den Mund aus, als würdest du sanft rauschen.',wann:'Im Bett, 4–8 Runden. Anfangs kann leichter Schwindel auftreten – dann einfach normal weiteratmen.'},
+ sigh:{w:['Schnellster Weg, akuten Stress zu senken','Der doppelte Atemzug öffnet die Lunge vollständig','Die lange Ausatmung gibt CO₂ ab und beruhigt sofort'],h:'Tief durch die Nase einatmen, oben noch einen kurzen Zug nachlegen, dann lang und entspannt durch den Mund ausatmen.',wann:'Jederzeit bei Stress, Ärger oder Nervosität – schon 1–3 Minuten wirken.'},
+ long:{w:['Senkt den Puls nach Belastung schneller','Schaltet den Körper auf Erholung um (Parasympathikus)','Gut zum Runterkommen am Abend'],h:'4 Sekunden durch die Nase ein, 8 Sekunden langsam aus – durch die Nase oder mit leicht gespitzten Lippen.',wann:'Direkt nach dem Training als Cool-down oder vor dem Schlafen.'},
+ co2:{w:['Gewöhnt den Körper an mehr CO₂ – weniger Atemnot unter Belastung','Ökonomischere Atmung, bessere Ausdauer','Verbessert deinen Wert im CO₂-Test'],h:'4 Sekunden ein, 6 aus, danach 6 Sekunden mit leerer Lunge halten. Ein leichter Lufthunger ist gewollt, Panik nicht – dann pausieren.',wann:'3–4× pro Woche, nicht direkt vor dem Schlafen.',hint:'Nie im Wasser, beim Autofahren oder im Stehen. Bei Schwindel sofort abbrechen.'},
+ focus:{w:['Wache Ruhe vor dem Start','Stabilisiert den Puls ohne müde zu machen','Lenkt den Fokus auf den Moment'],h:'4 Sekunden ein, kurz 2 halten, 6 Sekunden aus. Gleichmäßig durch die Nase.',wann:'10–15 Minuten vor Start, Spiel oder einer wichtigen Aufgabe.'},
+ act:{w:['Macht wach und bringt Energie','Sanftes Hochfahren ohne zu hyperventilieren','Gutes Warm-up für Kopf und Atmung'],h:'Zügig, aber ruhig: 3 Sekunden ein, 3 aus, durch die Nase. Aufrecht sitzen oder stehen.',wann:'Morgens oder vor dem Training – nicht am Abend.'}
+};
+const G=['Ausdauer','Erholung','Schlaf','Fokus','Stress'];
+const REC={Ausdauer:'co2',Erholung:'res',Schlaf:'478',Fokus:'box',Stress:'sigh'};
+const K='atemzug.v1';
+let D={goal:'Erholung',ses:[],bolt:[]};
+try{const r=localStorage.getItem(K);if(r)D=Object.assign(D,JSON.parse(r))}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(D))}catch(e){}};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dk=d=>{d=new Date(d);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+const fmt=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const num=x=>String(x).replace('.',',');
+const bpm=p=>num(Math.round(600/p.reduce((a,b)=>a+b[1],0))/10);
+
+function streak(){const days=new Set(D.ses.map(s=>dk(s.t)));let n=0,d=new Date();if(!days.has(dk(d)))d.setDate(d.getDate()-1);while(days.has(dk(d))){n++;d.setDate(d.getDate()-1)}return n}
+
+function renderHome(){
+ const h=new Date().getHours();
+ $('greet').textContent=h<11?'Guten Morgen':h<18?'Guten Tag':'Guten Abend';
+ const s=S.find(x=>x.id===REC[D.goal]);
+ $('rec').textContent='Empfohlen für '+D.goal+': '+s.n+' · '+bpm(s.p)+' Atemzüge/Min';
+ $('recBtn').onclick=()=>openP(s);
+ $('streak').innerHTML='Serie <b>'+streak()+'</b> Tage';
+ const r=D.ses.filter(x=>x.r).slice(-7),pr=D.ses.filter(x=>x.r).slice(-14,-7);
+ const avg=(a,k)=>a.length?a.reduce((t,x)=>t+x.r[k],0)/a.length:null;
+ $('scores').innerHTML=[['m','Kopf'],['b','Körper'],['s','Schlaf']].map(([k,l])=>{const a=avg(r,k),p=avg(pr,k);const dv=a!=null&&p!=null?a-p:null;return '<div class="sc"><span>'+l+'</span><b>'+(a==null?'–':num(a.toFixed(1)))+'</b><em>'+(dv==null?'noch keine Daten':(dv>=0?'+':'')+num(dv.toFixed(1))+' zur Vorwoche')+'</em></div>'}).join('');
+ $('goals').innerHTML=G.map(g=>'<button class="chip'+(g===D.goal?' on':'')+'" data-g="'+g+'">'+g+'</button>').join('');
+}
+$('goals').onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;D.goal=b.dataset.g;save();renderHome()};
+
+let F='Alle';
+function renderList(){
+ $('filter').innerHTML=['Alle',...G].map(g=>'<button class="chip'+(g===F?' on':'')+'" data-f="'+g+'">'+g+'</button>').join('');
+ $('list').innerHTML=S.filter(s=>F==='Alle'||s.tag.includes(F)).map(s=>'<button class="ses" data-s="'+s.id+'"><div class="ic" style="background:'+s.c+'22"><svg width="40" height="40" viewBox="0 0 40 40"><circle cx="20" cy="20" r="8" fill="'+s.c+'"/><circle cx="20" cy="20" r="16" fill="none" stroke="'+s.c+'" opacity=".5"/></svg></div><div><h3>'+s.n+'</h3><p>'+s.d+'</p><div class="pt">'+s.p.map(x=>x[0]+' '+num(x[1])).join(' · ')+' s</div></div><div class="go">▶</div></button>').join('');
+}
+$('filter').onclick=e=>{const b=e.target.closest('[data-f]');if(b){F=b.dataset.f;renderList()}};
+$('list').onclick=e=>{const b=e.target.closest('[data-s]');if(b)openInfo(S.find(s=>s.id===b.dataset.s))};
+let infoS=null;
+function openInfo(s){infoS=s;const i=INFO[s.id];
+ $('iName').textContent=s.n;$('iPat').textContent=s.p.map(x=>x[0]+' '+num(x[1])+' s').join(' · ')+' — '+bpm(s.p)+' Atemzüge/Min';
+ $('iTags').innerHTML=s.tag.map(t=>'<span>'+t+'</span>').join('');
+ $('iW').innerHTML=i.w.map(x=>'<li>'+x+'</li>').join('');$('iH').textContent=i.h;$('iWann').textContent=i.wann;
+ $('iHint').textContent=i.hint||'';$('iStart').textContent=$('player').classList.contains('on')?'Weiter':'Session starten';$('iHint').style.display=i.hint?'block':'none';
+ $('info').classList.add('on')}
+$('iClose').onclick=()=>$('info').classList.remove('on');
+$('iStart').onclick=()=>{$('info').classList.remove('on');if($('player').classList.contains('on'))return;openP(infoS)};
+$('info').onclick=e=>{if(e.target.id==='info')$('info').classList.remove('on')};
+$('pInfo').onclick=()=>{if(run)$('pPlay').click();openInfo(cur)};
+$('recInfo').onclick=()=>openInfo(S.find(x=>x.id===REC[D.goal]));
+
+/* Player */
+let cur=null,mins=5,run=false,started=false,elapsed=0,last=0,raf=0,pi=0,pt=0,snd=true,ac=null;
+const ball=$('ball');
+function tone(f){if(!snd)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,ac.currentTime);g.gain.linearRampToValueAtTime(.12,ac.currentTime+.05);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.9);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+1)}catch(e){}}
+/* Klangteppich: live erzeugt, atmet mit */
+const AM=['Aus','Meer','Wärme','Tiefe'];let am=1,av=.7;
+try{const v=JSON.parse(localStorage.getItem(K+'.amb')||'null');if(v){am=v.am;av=v.av}}catch(e){}
+const saveAmb=()=>{try{localStorage.setItem(K+'.amb',JSON.stringify({am,av}))}catch(e){}};
+function getAC(){if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();return ac}
+let A=null;
+function ambBuild(){ambStop();if(!am)return;try{
+ const c=getAC();
+ const out=c.createGain();out.gain.value=0;out.connect(c.destination);
+ const f=c.createBiquadFilter();f.type='lowpass';f.Q.value=am===2?1.5:.7;
+ const g=c.createGain();f.connect(g);g.connect(out);
+ const src=[];
+ const noise=lvl=>{const b=c.createBuffer(1,c.sampleRate*4,c.sampleRate),d=b.getChannelData(0);let l=0;for(let i=0;i<d.length;i++){l=(l+.02*(Math.random()*2-1))/1.02;d[i]=l*3.5}
+  const s=c.createBufferSource();s.buffer=b;s.loop=true;const ng=c.createGain();ng.gain.value=lvl;s.connect(ng);ng.connect(f);src.push(s)};
+ const osc=(fr,type,lvl,det)=>{const o=c.createOscillator();o.type=type;o.frequency.value=fr;o.detune.value=det||0;const og=c.createGain();og.gain.value=lvl;o.connect(og);og.connect(f);src.push(o)};
+ let R;
+ if(am===1){noise(1);R={i:{f:1300,g:.95},o:{f:240,g:.35}}}
+ else if(am===2){[110,164.81,220,277.18,329.63].forEach(fr=>{osc(fr,'triangle',.07,-7);osc(fr,'triangle',.07,7)});R={i:{f:1900,g:.85},o:{f:380,g:.45}}}
+ else{[55,82.41,110].forEach((fr,k)=>osc(fr,'sine',.22-k*.05));noise(.3);R={i:{f:750,g:.95},o:{f:170,g:.5}}}
+ f.frequency.value=R.o.f;g.gain.value=R.o.g;
+ src.forEach(s=>s.start());
+ A={c,out,f,g,src,R}}catch(e){A=null}}
+function ambBreath(n,d){if(!A)return;const t=A.c.currentTime,P=[A.f.frequency,A.g.gain];
+ P.forEach(p=>{p.cancelScheduledValues(t);p.setValueAtTime(p.value,t)});
+ if(n==='Halten')return;
+ const T=n==='Aus'?A.R.o:A.R.i,k=n==='Nachatmen'?1.2:1;
+ A.f.frequency.setTargetAtTime(T.f*k,t,d/3);A.g.gain.setTargetAtTime(Math.min(1,T.g*k),t,d/3)}
+function ambVol(on){if(!A)return;const t=A.c.currentTime;A.out.gain.cancelScheduledValues(t);A.out.gain.setValueAtTime(A.out.gain.value,t);A.out.gain.setTargetAtTime(on?av*.6:0,t,.5)}
+function ambStop(){if(!A)return;const a=A;A=null;try{const t=a.c.currentTime;a.out.gain.cancelScheduledValues(t);a.out.gain.setValueAtTime(a.out.gain.value,t);a.out.gain.setTargetAtTime(0,t,.3)}catch(e){}
+ setTimeout(()=>{a.src.forEach(s=>{try{s.stop()}catch(e){}});try{a.out.disconnect()}catch(e){}},1500)}
+function renderAmb(){$('amb').textContent='Klang: '+AM[am];$('amb').classList.toggle('on',am>0);$('vol').value=av;$('vol').style.visibility=am?'visible':'hidden'}
+
+/* Vibration: Android via navigator.vibrate, iPhone (iOS 18+) via Haptik-Schalter */
+const VM=['Aus','Wechsel','Takt'];let vm=1;try{const v=localStorage.getItem(K+'.vib');if(v!=null)vm=+v}catch(e){}
+let hl=null;
+function tap(){try{if(navigator.vibrate&&navigator.vibrate(40))return;
+ if(!hl){hl=document.createElement('label');hl.setAttribute('aria-hidden','true');hl.style.cssText='position:fixed;left:-99px;width:1px;height:1px;overflow:hidden;opacity:0';const i=document.createElement('input');i.type='checkbox';i.setAttribute('switch','');hl.appendChild(i);document.body.appendChild(hl)}
+ hl.click()}catch(e){}}
+function taps(n,gap){for(let k=0;k<n;k++)setTimeout(tap,k*(gap||170))}
+function buzz(n){if(!vm)return;n==='Ein'?taps(1):n==='Nachatmen'?taps(1):n==='Aus'?taps(2):taps(3,110)}
+function renderVib(){$('vib').textContent='Vibration: '+VM[vm];$('vib').classList.toggle('on',vm>0)}
+function openP(s){cur=s;mins=s.min;started=false;run=false;elapsed=0;pi=0;pt=0;
+ $('pName').textContent=s.n;$('pat').textContent=bpm(s.p)+' Atemzüge/Min';
+ $('phase').textContent='Bereit?';$('cnt').textContent='';$('pPlay').textContent='Start';
+ ball.style.transitionDuration='0s';ball.style.transform='scale(1)';
+ renderDur();upd();$('player').classList.add('on')}
+function renderDur(){$('dur').style.display=started?'none':'flex';$('dur').innerHTML=[2,5,10,15].map(m=>'<button class="chip'+(m===mins?' on':'')+'" data-m="'+m+'">'+m+' Min</button>').join('')}
+$('dur').onclick=e=>{const b=e.target.closest('[data-m]');if(b){mins=+b.dataset.m;renderDur();upd()}};
+function phase(){const [n,d]=cur.p[pi];$('phase').textContent=n==='Ein'?'Einatmen':n==='Aus'?'Ausatmen':n==='Nachatmen'?'Nachatmen':'Halten';
+ const sc=n==='Ein'?2.1:n==='Nachatmen'?2.35:n==='Aus'?1:null;
+ if(sc!=null){ball.style.transitionDuration=d+'s';ball.style.transform='scale('+sc+')'}
+ ambBreath(n,d);
+ tone(n==='Ein'||n==='Nachatmen'?528:n==='Aus'?396:440);buzz(n);lastSec=0}
+let lastSec=0;
+function upd(){const tot=mins*60;$('el').textContent=fmt(elapsed);$('rem').textContent=fmt(tot-elapsed);$('prog').style.width=Math.min(100,elapsed/tot*100)+'%';
+ if(started)$('cnt').textContent=Math.ceil(cur.p[pi][1]-pt)}
+function loop(t){if(!run)return;const dt=(t-last)/1000;last=t;elapsed+=dt;pt+=dt;
+ if(pt>=cur.p[pi][1]){pt-=cur.p[pi][1];pi=(pi+1)%cur.p.length;phase()}
+ else if(vm===2&&cur.p[pi][0]!=='Halten'){const sN=Math.floor(pt);if(sN>lastSec){lastSec=sN;if(cur.p[pi][1]-pt>.4)tap()}}
+ if(elapsed>=mins*60){finish(true);return}
+ upd();raf=requestAnimationFrame(loop)}
+$('pPlay').onclick=()=>{if(!started){started=true;renderDur();ambBuild();phase()}
+ run=!run;$('pPlay').textContent=run?'Pause':'Weiter';ambVol(run);
+ if(run){last=performance.now();raf=requestAnimationFrame(loop)}else{cancelAnimationFrame(raf);$('phase').textContent='Pausiert'}};
+$('vib').onclick=()=>{vm=(vm+1)%3;try{localStorage.setItem(K+'.vib',vm)}catch(e){}renderVib();if(vm)taps(vm)};
+renderVib();
+$('amb').onclick=()=>{am=(am+1)%4;saveAmb();renderAmb();
+ if(started){ambBuild();if(A){const [n,d]=cur.p[pi];if(n!=='Halten')ambBreath(n,Math.max(.5,d-pt));if(run)ambVol(true)}}};
+$('vol').oninput=e=>{av=+e.target.value;saveAmb();if(run)ambVol(true)};
+renderAmb();
+$('snd').onclick=()=>{snd=!snd;$('snd').textContent=snd?'Ton an':'Ton aus';$('snd').classList.toggle('on',snd)};
+$('pClose').onclick=()=>finish(false);
+let pending=null;
+function finish(done){run=false;cancelAnimationFrame(raf);ambStop();$('player').classList.remove('on');
+ if(elapsed<20){return}
+ pending={t:Date.now(),id:cur.id,n:cur.n,sec:Math.round(Math.min(elapsed,mins*60))};
+ $('shT').textContent=done?'Stark gemacht!':'Gut angefangen!';
+ $('shP').textContent=fmt(pending.sec)+' Min '+cur.n+'. Wie fühlst du dich jetzt?';
+ $('rates').innerHTML=[['m','Kopf – klar & fokussiert'],['b','Körper – entspannt & bereit'],['s','Schlaf – letzte Nacht erholt']].map(([k,l])=>'<div class="rate"><label for="r'+k+'">'+l+' <b id="o'+k+'">6</b></label><input type="range" id="r'+k+'" min="1" max="10" value="6"></div>').join('');
+ $('sheet').classList.add('on')}
+$('rates').oninput=e=>{const k=e.target.id.slice(1);$('o'+k).textContent=e.target.value};
+function closeSheet(r){if(pending){if(r)pending.r=r;D.ses.push(pending);save();pending=null}$('sheet').classList.remove('on');renderAll()}
+$('shSave').onclick=()=>closeSheet({m:+$('rm').value,b:+$('rb').value,s:+$('rs').value});
+$('shSkip').onclick=()=>closeSheet(null);
+
+/* BOLT test */
+let tr=false,t0=0,traf=0;
+function tick(){$('clock').textContent=num(((performance.now()-t0)/1000).toFixed(1));traf=requestAnimationFrame(tick)}
+const lvl=s=>s<10?['Niedrig','Starke Stressreaktion auf Belastung. Täglich ruhige Nasenatmung und lange Ausatmung üben.']:s<20?['Ausbaufähig','Typisch für Freizeitsportler. CO₂-Toleranz- und Resonanzsessions bringen hier am meisten.']:s<30?['Solide','Gute Basis. Mit regelmäßigem Training sind 30+ Sekunden realistisch.']:s<40?['Sehr gut','Hohe CO₂-Toleranz – effiziente Atmung unter Last.']:['Elite','Ausgezeichnete Atemökonomie.'];
+$('testBtn').onclick=()=>{if(!tr){tr=true;t0=performance.now();$('res').style.display='none';$('testBtn').textContent='Stopp';tick()}
+ else{tr=false;cancelAnimationFrame(traf);const s=(performance.now()-t0)/1000;$('testBtn').textContent='Neu messen';
+  if(s<2)return;D.bolt.push({t:Date.now(),s:+s.toFixed(1)});save();const [a,b]=lvl(s);
+  $('res').innerHTML='<b>'+num(s.toFixed(1))+' s · '+a+'</b><div style="margin-top:6px;color:var(--mute)">'+b+'</div>';$('res').style.display='block';renderBolt();renderHome()}};
+function renderBolt(){const b=D.bolt.slice(-8);
+ if(!b.length){$('boltHist').innerHTML='<div class="empty">Noch keine Messung. Am besten morgens direkt nach dem Aufstehen testen.</div>';return}
+ const mx=Math.max(45,...b.map(x=>x.s));
+ $('boltHist').innerHTML='<div class="bars">'+b.map(x=>'<div class="bar"><span>'+new Date(x.t).toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})+'</span><div><i style="width:'+(x.s/mx*100)+'%"></i></div><b>'+num(x.s)+'s</b></div>').join('')+'</div>'}
+
+/* Verlauf */
+function renderStats(){const tm=Math.round(D.ses.reduce((a,s)=>a+s.sec,0)/60);const bb=D.bolt.length?Math.max(...D.bolt.map(x=>x.s)):null;
+ $('kpis').innerHTML='<div class="k"><b>'+D.ses.length+'</b><span>Sessions</span></div><div class="k"><b>'+tm+'</b><span>Minuten gesamt</span></div><div class="k"><b>'+(bb==null?'–':num(bb)+'s')+'</b><span>Bester CO₂-Test</span></div>';
+ const days=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);days.push(d)}
+ const m=days.map(d=>D.ses.filter(s=>dk(s.t)===dk(d)).reduce((a,s)=>a+s.sec,0)/60);const mx=Math.max(10,...m);
+ $('week').innerHTML=days.map((d,i)=>'<div class="'+(i===6?'today':'')+'"><small>'+(m[i]?Math.round(m[i]):'')+'</small><i style="height:'+(m[i]/mx*100)+'%"></i>'+d.toLocaleDateString('de-DE',{weekday:'short'}).slice(0,2)+'</div>').join('');
+ const l=D.ses.slice(-12).reverse();
+ $('log').innerHTML=l.length?l.map(s=>'<div><b>'+esc(s.n)+'</b><span>'+new Date(s.t).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+' · '+fmt(s.sec)+'</span></div>').join(''):'<div class="empty">Noch keine Sessions. Starte mit 2 Minuten – jeder Atemzug zählt.</div>'}
+$('resetBtn').onclick=()=>$('confirm').classList.add('on');
+$('cNo').onclick=()=>$('confirm').classList.remove('on');
+$('cYes').onclick=()=>{D={goal:D.goal,ses:[],bolt:[]};save();$('confirm').classList.remove('on');renderAll()};
+
+function renderAll(){renderHome();renderList();renderBolt();renderStats()}
+function show(v){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));scrollTo(0,0)}
+$('nav').onclick=e=>{const b=e.target.closest('[data-v]');if(b)show(b.dataset.v)};
+renderAll();
+}
+</script>
+<script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
+</body>
+</html>
